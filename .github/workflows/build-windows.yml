@@ -1,0 +1,65 @@
+name: Build Windows Release
+
+on:
+  push:
+    tags:
+      - "v*-windows"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Generate icons
+        run: python build/make_icon.py
+
+      - name: Build Windows application
+        run: >
+          pyinstaller --noconfirm --clean --windowed
+          --name "GST Billing"
+          --icon build/AppIcon.ico
+          --collect-all customtkinter
+          --hidden-import PIL._tkinter_finder
+          main.py
+
+      - name: Create release zip
+        run: |
+          Compress-Archive -Path "dist/GST Billing" -DestinationPath "GST-Billing-Windows-${{ github.ref_name }}.zip"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: "GST Billing for Windows ${{ github.ref_name }}"
+          body: |
+            Windows build of GST Billing.
+
+            **Install**
+            1. Download and extract the ZIP file.
+            2. Open the extracted `GST Billing` folder.
+            3. Run `GST Billing.exe`.
+
+            **Data location:** `%APPDATA%\GST Billing\gst_database.db`
+
+            **PDF invoices:** `%USERPROFILE%\Desktop\Invoices`
+
+            This is a portable build: no Python installation is required.
+          files: GST-Billing-Windows-${{ github.ref_name }}.zip
+          draft: false
+          prerelease: false

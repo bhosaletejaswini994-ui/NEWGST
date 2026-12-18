@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.build-venv/
+.venv/
+
+# macOS
+.DS_Store
+
+# Local database / user data
+database/gst_database.db
+database/*.db-journal
+database/*.db-wal
+database/*.db-shm
+
+# Build outputs
+dist/
+build/*
+!build/make_icon.py
+*.spec
+
+# Installers / archives
+*.dmg
+*.zip
