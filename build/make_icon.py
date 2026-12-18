@@ -17,8 +17,23 @@ ICONSET_DIR = os.path.join(BASE_DIR, "AppIcon.iconset")
 ICNS_PATH = os.path.join(BASE_DIR, "AppIcon.icns")
 ICO_PATH = os.path.join(BASE_DIR, "AppIcon.ico")
 
-FONT_BOLD = "/System/Library/Fonts/Supplemental/Arial Bold.ttf"
-FONT_REGULAR = "/System/Library/Fonts/Supplemental/Arial.ttf"
+FONT_CANDIDATES_BOLD = [
+    "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+    "C:/Windows/Fonts/arialbd.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+]
+FONT_CANDIDATES_REGULAR = [
+    "/System/Library/Fonts/Supplemental/Arial.ttf",
+    "C:/Windows/Fonts/arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+]
+
+
+def _load_font(candidates, size):
+    for path in candidates:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    return ImageFont.load_default(size=size)
 
 
 def rounded_gradient():
@@ -54,8 +69,8 @@ def rounded_gradient():
 
 def draw_text(icon):
     draw = ImageDraw.Draw(icon)
-    big = ImageFont.truetype(FONT_BOLD, 330)
-    small = ImageFont.truetype(FONT_REGULAR, 86)
+    big = _load_font(FONT_CANDIDATES_BOLD, 330)
+    small = _load_font(FONT_CANDIDATES_REGULAR, 86)
 
     # "GST" centred
     text = "GST"
